@@ -82,7 +82,7 @@ classDiagram
     DatasetBundle --> PreprocessPipeline
 ```
 
-現状のコードでは train.py 側の呼び出しシグネチャと、DatasetFactory / ModelFactory のシグネチャが一致していないため、結合作業が必要です。
+現状のコードでは train.py が `build_model()` から取得した形状情報を使って合成データを生成し、DatasetFactory / ModelFactory のシグネチャに合わせて結合しているため、end-to-end 実行が可能です。
 
 モデル構成グラフ（models/model.py 実装準拠）:
 

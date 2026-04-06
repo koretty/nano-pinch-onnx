@@ -24,7 +24,7 @@ graph TD
 - 循環依存はない。主経路は train.py から各モジュールへ一方向に依存する。
 - data層は preprocess の型契約（PreprocessFn）に依存し、model/trainer へ依存しない。
 - model / metrics / trainer は TensorFlow Keras に収束する。
-- 依存関係は整理されているが、train.py と dataset.py / model.py 間の呼び出し契約には差分がある。
+- train.py が model.py / dataset.py のシグネチャに合わせて受け渡しを行うため、現在の実行経路では呼び出し契約は一致している。
 
 モデル構成グラフ（models/model.py 実装準拠）:
 
