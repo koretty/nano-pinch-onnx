@@ -8,6 +8,27 @@ from utils.metrics import build_default_loss, build_default_metrics
 from utils.trainer import Trainer, build_default_optimizer
 
 
+def _build_synthetic_split(
+    num_samples: int,
+    input_shape: tuple[int, ...],
+    num_classes: int,
+    seed: int,
+) -> tuple[tf.Tensor, tf.Tensor]:
+    features = tf.random.stateless_normal(
+        shape=(num_samples, *input_shape),
+        seed=[seed, 0],
+        dtype=tf.float32,
+    )
+    labels = tf.random.stateless_uniform(
+        shape=(num_samples,),
+        seed=[seed, 1],
+        minval=0,
+        maxval=num_classes,
+        dtype=tf.int32,
+    )
+    return features, labels
+
+
 def main() -> None:
     # 1) Load experiment settings.
     cfg = get_config()
@@ -15,15 +36,33 @@ def main() -> None:
     # 2) Build pluggable preprocess pipeline.
     preprocess_fn = build_default_preprocess()
 
-    # 3) Build tf.data datasets (already includes preprocess_fn).
-    datasets = build_train_val_datasets(cfg.data, preprocess_fn=preprocess_fn)
+    # 3) Build model from current model.py API.
+    model = build_model()
+    input_shape = tuple(int(dim) for dim in model.input_shape[1:])
+    num_classes = int(model.output_shape[-1])
 
-    # 4) Build model from config.
-    model = build_model(
-        input_dim=cfg.data.input_dim,
-        num_classes=cfg.data.num_classes,
-        hidden_units=cfg.model.hidden_units,
-        dropout_rate=cfg.model.dropout_rate,
+    # 4) Build synthetic tensors and construct tf.data datasets.
+    train_x, train_y = _build_synthetic_split(
+        num_samples=cfg.data.train_samples,
+        input_shape=input_shape,
+        num_classes=num_classes,
+        seed=cfg.data.seed,
+    )
+    val_x, val_y = _build_synthetic_split(
+        num_samples=cfg.data.val_samples,
+        input_shape=input_shape,
+        num_classes=num_classes,
+        seed=cfg.data.seed + 1,
+    )
+
+    datasets = build_train_val_datasets(
+        train_x=train_x,
+        train_y=train_y,
+        val_x=val_x,
+        val_y=val_y,
+        batch_size=cfg.data.batch_size,
+        shuffle_buffer_size=cfg.data.shuffle_buffer_size,
+        preprocess_fn=preprocess_fn,
     )
 
     # 5) Build trainer dependencies.
