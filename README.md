@@ -46,11 +46,12 @@ src/train.py の実行で、以下の流れが一気に動作します。
 
 1. config読み込み
 2. preprocessパイプライン構築
-3. tf.dataのtrain/val構築
-4. モデル構築
-5. optimizer/loss/metrics構築
-6. Trainerで学習
-7. 最終メトリクス表示
+3. モデル構築
+4. 合成データ(train/val)生成
+5. tf.dataのtrain/val構築
+6. optimizer/loss/metrics構築
+7. Trainerで学習
+8. 最終メトリクス表示
 
 
 
@@ -59,11 +60,13 @@ src/train.py の実行で、以下の流れが一気に動作します。
 src/config.py で主なハイパーパラメータを管理します。
 
 - batch_size
+- shuffle_buffer_size
+- seed
 - learning_rate
 - epochs
-- hidden_units
-- dropout_rate
 - train_samples / val_samples
+
+注: `input_dim / num_classes / hidden_units / dropout_rate` は現在の `src/train.py` 経路では未使用で、モデル差し替え時に利用する想定です。
 
 実運用時は、この設定にデータパス・モデル保存先・コールバック設定などを追加してください。
 
